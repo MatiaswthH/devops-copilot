@@ -1,0 +1,9 @@
+# Agent OS Standards Index
+
+mcp:
+  tool-docstrings: Docstring de server.py como interfaz de la tool para el agente
+  tool-layering: Separación server.py / src/tools e inyección del cliente k8s
+  tool-return-shape: Dicts planos de primitivos y exposición de la causa real
+
+testing:
+  unit-vs-integration: Convención de archivos y marker requires_cluster
