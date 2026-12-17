@@ -1,12 +1,18 @@
 """Tool de diagnóstico sobre eventos de Kubernetes."""
 
-from typing import cast
+from typing import Any, Protocol, cast
 
 from kubernetes import client
 
 
+class EventLister(Protocol):
+    """Contrato mínimo que `get_k8s_events` necesita del cliente de k8s."""
+
+    def list_namespaced_event(self, *, namespace: str) -> Any: ...
+
+
 def get_k8s_events(
-    core_v1: client.CoreV1Api,
+    core_v1: EventLister,
     namespace: str = "demo",
     pod_name: str | None = None,
 ) -> list[dict]:
@@ -21,7 +27,7 @@ def get_k8s_events(
     )
 
     result = []
-    for event in events.items:
+    for event in events.items or []:
         involved = event.involved_object
         if pod_name and not (involved and involved.name == pod_name):
             continue

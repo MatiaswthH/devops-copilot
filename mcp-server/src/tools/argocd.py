@@ -5,10 +5,18 @@ hablar con la API REST de ArgoCD, para reutilizar la misma autenticación
 que ya usan las tools de pods/eventos (el kubeconfig local).
 """
 
-from typing import Any, cast
+from typing import Any, Protocol, cast
 
-from kubernetes import client
 from kubernetes.client.exceptions import ApiException
+
+
+class CustomObjectReader(Protocol):
+    """Contrato mínimo que `get_argocd_app_status` necesita del cliente."""
+
+    def get_namespaced_custom_object(
+        self, *, group: str, version: str, namespace: str, plural: str, name: str
+    ) -> Any: ...
+
 
 ARGOCD_GROUP = "argoproj.io"
 ARGOCD_VERSION = "v1alpha1"
@@ -20,7 +28,7 @@ class ArgoCDAppNotFound(Exception):
 
 
 def get_argocd_app_status(
-    custom_objects: client.CustomObjectsApi,
+    custom_objects: CustomObjectReader,
     app_name: str,
     argocd_namespace: str = "argocd",
 ) -> dict:

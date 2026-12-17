@@ -1,11 +1,25 @@
 """Tools de diagnóstico sobre pods de Kubernetes."""
 
-from typing import Any, cast
+from typing import Any, Protocol, cast
 
 from kubernetes import client
 
 
-def get_pods(core_v1: client.CoreV1Api, namespace: str = "demo") -> list[dict]:
+class PodLister(Protocol):
+    """Contrato mínimo que `get_pods` necesita del cliente de k8s."""
+
+    def list_namespaced_pod(self, *, namespace: str) -> Any: ...
+
+
+class PodLogReader(Protocol):
+    """Contrato mínimo que `get_pod_logs` necesita del cliente de k8s."""
+
+    def read_namespaced_pod_log(
+        self, *, name: str, namespace: str, tail_lines: int, _preload_content: bool
+    ) -> Any: ...
+
+
+def get_pods(core_v1: PodLister, namespace: str = "demo") -> list[dict]:
     """Lista los pods de un namespace y muestra su estado actual."""
     # El cliente de Kubernetes no trae anotaciones de tipo, así que el
     # checker infiere un union que incluye `dict`; sobre un dict `.items`
@@ -14,7 +28,7 @@ def get_pods(core_v1: client.CoreV1Api, namespace: str = "demo") -> list[dict]:
 
     result = []
 
-    for pod in pods.items:
+    for pod in pods.items or []:
         container_statuses = pod.status.container_statuses or []
 
         ready_containers = sum(1 for status in container_statuses if status.ready)
@@ -53,7 +67,7 @@ def get_pods(core_v1: client.CoreV1Api, namespace: str = "demo") -> list[dict]:
 
 
 def get_pod_logs(
-    core_v1: client.CoreV1Api,
+    core_v1: PodLogReader,
     pod_name: str,
     namespace: str = "demo",
     tail_lines: int = 100,
