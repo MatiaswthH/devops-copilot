@@ -1,5 +1,7 @@
 """Tool de diagnóstico sobre eventos de Kubernetes."""
 
+from typing import cast
+
 from kubernetes import client
 
 
@@ -14,7 +16,9 @@ def get_k8s_events(
     `FailedScheduling` o `OOMKilled`. Si se pasa `pod_name`, filtra solo
     los eventos de ese pod.
     """
-    events = core_v1.list_namespaced_event(namespace=namespace)
+    events = cast(
+        client.CoreV1EventList, core_v1.list_namespaced_event(namespace=namespace)
+    )
 
     result = []
     for event in events.items:

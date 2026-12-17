@@ -1,11 +1,16 @@
 """Tools de diagnóstico sobre pods de Kubernetes."""
 
+from typing import Any, cast
+
 from kubernetes import client
 
 
 def get_pods(core_v1: client.CoreV1Api, namespace: str = "demo") -> list[dict]:
     """Lista los pods de un namespace y muestra su estado actual."""
-    pods = core_v1.list_namespaced_pod(namespace=namespace)
+    # El cliente de Kubernetes no trae anotaciones de tipo, así que el
+    # checker infiere un union que incluye `dict`; sobre un dict `.items`
+    # sería el método `dict.items` y no la lista de pods.
+    pods = cast(client.V1PodList, core_v1.list_namespaced_pod(namespace=namespace))
 
     result = []
 
@@ -67,7 +72,9 @@ def get_pod_logs(
         tail_lines=tail_lines,
         _preload_content=False,
     )
-    raw_logs = response.data
+    # Con `_preload_content=False` la respuesta es un HTTPResponse de
+    # urllib3, pero el tipo inferido no lo sabe.
+    raw_logs = cast(Any, response).data
     logs = (
         raw_logs.decode("utf-8", errors="replace")
         if isinstance(raw_logs, bytes)

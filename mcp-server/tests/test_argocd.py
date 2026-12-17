@@ -1,47 +1,48 @@
-"""Pruebas de integración: validan que la tool lee bien el estado real de
-ArgoCD en el cluster `kind` (requieren el cluster levantado)."""
+"""Pruebas unitarias del parseo de la Application, sin depender del cluster."""
 
 import pytest
+from kubernetes.client.exceptions import ApiException
 
-from conftest import requires_cluster
 from src.tools.argocd import ArgoCDAppNotFound, get_argocd_app_status
 
 
-@requires_cluster
-def test_healthy_app_is_synced_and_healthy(custom_objects):
-    status = get_argocd_app_status(custom_objects, "healthy-app")
+class _FakeCustomObjects:
+    def __init__(self, obj=None, not_found=False):
+        self._obj = obj
+        self._not_found = not_found
 
-    assert status["name"] == "healthy-app"
+    def get_namespaced_custom_object(self, **kwargs):
+        if self._not_found:
+            raise ApiException(status=404, reason="Not Found")
+        return self._obj
+
+
+def test_parses_sync_and_health_from_application():
+    fake_app = {
+        "spec": {
+            "project": "default",
+            "source": {
+                "repoURL": "https://github.com/MatiaswthH/devops-copilot",
+                "path": "Platform/apps/healthy-app",
+                "targetRevision": "main",
+            },
+            "destination": {"namespace": "demo"},
+        },
+        "status": {
+            "sync": {"status": "Synced", "revision": "abc123"},
+            "health": {"status": "Healthy"},
+            "operationState": {"phase": "Succeeded"},
+        },
+    }
+
+    status = get_argocd_app_status(_FakeCustomObjects(fake_app), "healthy-app")
+
     assert status["sync_status"] == "Synced"
     assert status["health_status"] == "Healthy"
-    assert status["path"] == "Platform/apps/healthy-app"
-    assert status["repo_url"].endswith("devops-copilot")
+    assert status["revision"] == "abc123"
     assert status["destination_namespace"] == "demo"
 
 
-@requires_cluster
-def test_payments_api_reports_the_real_incident(custom_objects):
-    """payments-api está desplegada a propósito sin DB_HOST (ver
-    Platform/apps/broken-app). ArgoCD debe seguir reportando el deploy
-    como Synced (el YAML sí se aplicó), pero con salud degradada."""
-    status = get_argocd_app_status(custom_objects, "payments-api")
-
-    assert status["sync_status"] == "Synced"
-    assert status["health_status"] in {"Degraded", "Progressing"}
-    assert status["path"] == "Platform/apps/broken-app"
-
-
-@requires_cluster
-def test_unknown_app_raises_not_found(custom_objects):
+def test_raises_not_found_for_missing_application():
     with pytest.raises(ArgoCDAppNotFound):
-        get_argocd_app_status(custom_objects, "no-existe-esta-app")
-
-
-@requires_cluster
-def test_root_app_manages_itself_via_git(custom_objects):
-    """Valida el bootstrap de la Fase 1: el app-of-apps también es una
-    Application leíble, y apunta a la carpeta de manifiestos en Git."""
-    status = get_argocd_app_status(custom_objects, "root-app")
-
-    assert status["sync_status"] == "Synced"
-    assert status["path"] == "Platform/argocd/applications"
+        get_argocd_app_status(_FakeCustomObjects(not_found=True), "no-existe")

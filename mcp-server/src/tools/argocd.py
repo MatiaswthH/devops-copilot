@@ -5,6 +5,8 @@ hablar con la API REST de ArgoCD, para reutilizar la misma autenticación
 que ya usan las tools de pods/eventos (el kubeconfig local).
 """
 
+from typing import Any, cast
+
 from kubernetes import client
 from kubernetes.client.exceptions import ApiException
 
@@ -43,8 +45,9 @@ def get_argocd_app_status(
             ) from exc
         raise
 
-    spec = app.get("spec", {})
-    status = app.get("status", {})
+    data = cast(dict[str, Any], app)
+    spec = data.get("spec", {})
+    status = data.get("status", {})
     source = spec.get("source", {})
     sync = status.get("sync", {})
     health = status.get("health", {})
