@@ -1,4 +1,4 @@
-from mcp.server.mcpserver import MCPServer
+from mcp.server.fastmcp import FastMCP
 
 from src.k8s_client import get_core_v1_client, get_custom_objects_client
 from src.tools.argocd import get_argocd_app_status as _get_argocd_app_status
@@ -6,7 +6,7 @@ from src.tools.events import get_k8s_events as _get_k8s_events
 from src.tools.pods import get_pod_logs as _get_pod_logs
 from src.tools.pods import get_pods as _get_pods
 
-mcp = MCPServer("devops-copilot-kubernetes")
+mcp = FastMCP("devops-copilot-kubernetes")
 
 
 @mcp.tool()
