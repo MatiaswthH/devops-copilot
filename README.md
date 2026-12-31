@@ -157,7 +157,7 @@ Usuario: "¿Por qué falló el deploy de payments-api?"
 │                                                             │
 │ 1. Razona: "primero necesito el estado del deploy"          │
 │    └─► MCP tool: get_argocd_app_status("payments-api")      │
-│        ◄── { sync: "OutOfSync", health: "Degraded" }        │
+│        ◄── { sync: "Synced", health: "Progressing" }        │
 │                                                             │
 │ 2. Razona: "¿qué pods están fallando?"                      │
 │    └─► MCP tool: get_pods("payments-api")                   │
@@ -239,7 +239,6 @@ Todas son **open source o gratuitas** para este proyecto. Costo total: $0.
 | **Kubernetes (kind)** | Cluster local donde viven las apps de ejemplo | kind corre un cluster real dentro de Docker; es el estándar para desarrollo local |
 | **ArgoCD** | GitOps: sincroniza los manifiestos desde Git al cluster | Estándar de facto de GitOps; su API expone el estado de los deploys (clave para el diagnóstico) |
 | **Backstage** | Portal del IDP: catálogo de servicios + TechDocs (runbooks) | El portal de plataforma interna más adoptado (CNCF) |
-| **Helm** | Empaquetado de los manifiestos de ejemplo | Estándar para desplegar apps en Kubernetes |
 
 ### 6.2 Agente (AI Engineering)
 

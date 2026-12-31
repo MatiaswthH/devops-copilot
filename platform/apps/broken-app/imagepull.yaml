@@ -1,0 +1,29 @@
+# inventory-api: simula el error de deploy mas comun de todos.
+# La imagen apunta a una tag que no existe en el registry (un typo en el
+# pipeline, o un build que nunca se publico) -> el kubelet no puede bajarla
+# y el pod queda en ImagePullBackOff.
+#
+# Caso de prueba clave para el agente: el contenedor nunca llego a correr,
+# asi que no hay logs NI estado de salida. La unica evidencia esta en los
+# eventos del cluster (get_k8s_events): "Failed to pull image".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-api
+  namespace: demo
+  labels:
+    app: inventory-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inventory-api
+  template:
+    metadata:
+      labels:
+        app: inventory-api
+    spec:
+      containers:
+        - name: api
+          # La tag no existe: las reales son 1.27, 1.28, alpine, etc.
+          image: nginx:1.27-no-existe-esta-tag

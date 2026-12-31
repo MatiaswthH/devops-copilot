@@ -1,0 +1,41 @@
+# reports-worker: simula un incidente de memoria.
+# El contenedor tiene un limite de 20Mi, pero `tail /dev/zero` acumula
+# ceros en memoria sin parar -> el kernel lo mata (OOMKilled) y Kubernetes
+# lo reinicia: otro CrashLoopBackOff, pero por una causa distinta.
+#
+# Caso de prueba clave para el agente: aqui NO hay log de error. El proceso
+# se muere de golpe, sin imprimir nada. La unica evidencia esta en el estado
+# del contenedor (lastState.terminated.reason == OOMKilled).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reports-worker
+  namespace: demo
+  labels:
+    app: reports-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reports-worker
+  template:
+    metadata:
+      labels:
+        app: reports-worker
+    spec:
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              echo "reports-worker starting..."
+              tail /dev/zero
+          resources:
+            # El limite es lo que convierte esto en un OOM: sin el, el
+            # proceso se comeria toda la RAM del nodo en vez de morir solo.
+            limits:
+              memory: 20Mi
+            requests:
+              memory: 20Mi
