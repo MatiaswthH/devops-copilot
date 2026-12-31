@@ -14,7 +14,7 @@ def test_healthy_app_is_synced_and_healthy(custom_objects):
     assert status["name"] == "healthy-app"
     assert status["sync_status"] == "Synced"
     assert status["health_status"] == "Healthy"
-    assert status["path"] == "Platform/apps/healthy-app"
+    assert status["path"] == "platform/apps/healthy-app"
     assert status["repo_url"].endswith("devops-copilot")
     assert status["destination_namespace"] == "demo"
 
@@ -22,13 +22,13 @@ def test_healthy_app_is_synced_and_healthy(custom_objects):
 @requires_cluster
 def test_payments_api_reports_the_real_incident(custom_objects):
     """payments-api está desplegada a propósito sin DB_HOST (ver
-    Platform/apps/broken-app). ArgoCD debe seguir reportando el deploy
+    platform/apps/broken-app). ArgoCD debe seguir reportando el deploy
     como Synced (el YAML sí se aplicó), pero con salud degradada."""
     status = get_argocd_app_status(custom_objects, "payments-api")
 
     assert status["sync_status"] == "Synced"
     assert status["health_status"] in {"Degraded", "Progressing"}
-    assert status["path"] == "Platform/apps/broken-app"
+    assert status["path"] == "platform/apps/broken-app"
 
 
 @requires_cluster
@@ -44,4 +44,4 @@ def test_root_app_manages_itself_via_git(custom_objects):
     status = get_argocd_app_status(custom_objects, "root-app")
 
     assert status["sync_status"] == "Synced"
-    assert status["path"] == "Platform/argocd/applications"
+    assert status["path"] == "platform/argocd/applications"

@@ -23,7 +23,7 @@ def test_parses_sync_and_health_from_application():
             "project": "default",
             "source": {
                 "repoURL": "https://github.com/MatiaswthH/devops-copilot",
-                "path": "Platform/apps/healthy-app",
+                "path": "platform/apps/healthy-app",
                 "targetRevision": "main",
             },
             "destination": {"namespace": "demo"},

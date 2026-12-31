@@ -1,10 +1,11 @@
-# Application de ArgoCD para la "broken-app" (ver Platform/apps/broken-app):
-# se deja sincronizada a propósito -> queda en CrashLoopBackOff real, que es
-# el caso de prueba que el agente de diagnóstico debe poder explicar.
+# App of apps: el único Application que se aplica a mano, una vez
+# (ver platform/argocd/install/README.md). A partir de aquí, agregar o
+# quitar una app es agregar o quitar un archivo en applications/ y hacer
+# push -- ArgoCD la crea o la borra solo.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: payments-api
+  name: root-app
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -13,10 +14,12 @@ spec:
   source:
     repoURL: https://github.com/MatiaswthH/devops-copilot
     targetRevision: main
-    path: Platform/apps/broken-app
+    path: platform/argocd/applications
+    directory:
+      recurse: false
   destination:
     server: https://kubernetes.default.svc
-    namespace: demo
+    namespace: argocd
   syncPolicy:
     automated:
       prune: true
