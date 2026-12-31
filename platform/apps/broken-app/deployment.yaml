@@ -37,15 +37,3 @@ spec:
               sleep 3600
           # OJO: aquí debería estar el bloque env: con DB_HOST,
           # pero se desplegó sin él (ese es el incidente).
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: payments-api
-  namespace: demo
-spec:
-  selector:
-    app: payments-api
-  ports:
-    - port: 8080
-      targetPort: 8080
